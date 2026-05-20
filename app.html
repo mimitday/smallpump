@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1317" />
+  <title>Small Pump | Minit Stretch</title>
+  <style>
+    :root {
+      --bg: #0f1317; --card: #151a1f;
+      --line: rgba(255,255,255,.14);
+      --text: #f7f7f5; --sub: #b7bec8; --muted: #7f8995;
+      --lime: #a7e943; --lime2: #c4f06a; --lime-dim: rgba(167,233,67,.13);
+      --shadow: rgba(0,0,0,.45);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(167,233,67,.07), transparent 34%),
+        linear-gradient(180deg, #141c0d 0%, #0f1317 48%, #080b0a 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Segoe UI", sans-serif;
+      display: flex; justify-content: center; align-items: center; padding: 14px;
+    }
+    button { font-family: inherit; }
+
+    .app {
+      width: 100%; max-width: 430px; min-height: 88vh;
+      background: linear-gradient(180deg, #151a1f 0%, #0b0f12 100%);
+      border: 1px solid rgba(255,255,255,.12); border-radius: 30px;
+      box-shadow: 0 22px 46px var(--shadow);
+      padding: 20px; display: flex; flex-direction: column;
+    }
+    .screen { display: none; flex: 1; flex-direction: column; animation: fade .22s ease; }
+    .screen.active { display: flex; }
+    @keyframes fade { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 40px; margin-bottom: 14px;
+    }
+    .brand { color: var(--sub); font-size: 13px; letter-spacing: .06em; display:flex; align-items:center; gap:9px; }
+    .icon-button {
+      border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text);
+      width: 42px; height: 42px; border-radius: 14px; font-size: 20px; cursor: pointer;
+      display: grid; place-items: center;
+    }
+
+    /* ── Pictogram ── */
+    .pictogram {
+      width: 100%; height: 200px; border-radius: 22px;
+      background: radial-gradient(circle at center,rgba(255,255,255,.065),rgba(255,255,255,.02) 55%,rgba(255,255,255,.01));
+      border: 1px solid rgba(255,255,255,.07);
+      display: grid; place-items: center; overflow: hidden; margin-bottom: 10px;
+    }
+    .pictogram svg {
+      width: 82%; height: 82%; stroke: #eff2f0; stroke-width: 7; fill: none;
+      stroke-linecap: round; stroke-linejoin: round;
+      filter: drop-shadow(0 5px 10px rgba(0,0,0,.4));
+    }
+    .pictogram svg .accent-stroke { stroke: var(--lime); stroke-width: 5; }
+
+    /* ── Animations ── */
+    @keyframes bodyBob     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+    @keyframes calfUp      { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+    @keyframes pushupMove  { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    @keyframes twistBody   { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(6deg)} }
+    @keyframes crunchMove  { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(10deg)} }
+    @keyframes legRaiseAnim{ 0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(9deg)} }
+    @keyframes shrugMove   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+    @keyframes spinArc     { to{transform:rotate(360deg)} }
+    @keyframes breatheOp   { 0%,100%{opacity:.86} 50%{opacity:1} }
+
+    .anim-squat   .anim-body      { animation: bodyBob 2s ease-in-out infinite; }
+    .anim-calf    .anim-body      { animation: calfUp 1.6s ease-in-out infinite; }
+    .anim-pushup  .anim-body      { animation: pushupMove 1.8s ease-in-out infinite; }
+    .anim-breathe .anim-body      { animation: breatheOp 3s ease-in-out infinite; }
+    .anim-shrug   .anim-shoulders { animation: shrugMove 2s ease-in-out infinite; }
+    .anim-crunch  .anim-upper     { transform-box:fill-box; transform-origin:80% 90%; animation: crunchMove 2.2s ease-in-out infinite; }
+    .anim-leg     .anim-legs      { transform-box:fill-box; transform-origin:0% 100%; animation: legRaiseAnim 2.2s ease-in-out infinite; }
+    .anim-twist   .anim-torso     { transform-box:fill-box; transform-origin:center bottom; animation: twistBody 2.4s ease-in-out infinite; }
+    .anim-shoulder .anim-arc      { transform-box:fill-box; transform-origin:center; animation: spinArc 2s linear infinite; }
+
+    .exercise-name {
+      font-size: 22px; font-weight: 900; text-align: center;
+      letter-spacing: -.03em; margin-bottom: 12px;
+    }
+
+    /* ── Category strip ── */
+    .cat-strip { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .cat-pill {
+      border:1px solid var(--line); background:rgba(255,255,255,.04);
+      color:var(--sub); border-radius:999px; padding:7px 14px;
+      font-size:13px; font-weight:900; cursor:pointer;
+    }
+    .cat-pill.active { background:var(--lime-dim); color:var(--lime); border-color:rgba(167,233,67,.30); }
+    .app.is-counting .cat-strip,
+    .app.is-counting .ex-strip { pointer-events:none; opacity:.35; transition:opacity .2s ease; }
+
+    /* ── Exercise strip ── */
+    .ex-strip { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px; }
+    .ex-pill {
+      border:1px solid var(--line); background:rgba(255,255,255,.04);
+      color:var(--sub); border-radius:999px; padding:9px 16px;
+      font-size:14px; font-weight:800; cursor:pointer;
+    }
+    .ex-pill.active { border-color:var(--lime); background:var(--lime-dim); color:var(--lime); }
+
+    /* ── Countdown ring ── */
+    .countdown-ring {
+      position:relative; width:72px; height:72px; flex-shrink:0;
+      display:grid; place-items:center;
+    }
+    .ring-svg {
+      position:absolute; top:0; left:0; width:100%; height:100%;
+      transform:rotate(-90deg);
+    }
+    .ring-track {
+      fill:none; stroke:rgba(167,233,67,.14); stroke-width:4.5;
+    }
+    .ring-arc {
+      fill:none; stroke:var(--lime); stroke-width:4.5; stroke-linecap:round;
+      stroke-dasharray:188.5; stroke-dashoffset:0;
+      transition:stroke-dashoffset .9s linear, stroke .2s ease;
+    }
+    .ring-arc.last { stroke:var(--lime2); }
+    .countdown-num {
+      position:relative; z-index:1;
+      font-size:28px; font-weight:950; color:var(--lime);
+      letter-spacing:-.04em; line-height:1; transition:color .2s ease;
+    }
+    .countdown-num.last { color:var(--lime2); animation:pulseBadge .4s ease infinite; }
+    @keyframes pulseBadge { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    /* ── Pump button ── */
+    .pump-button {
+      border:none; border-radius:999px;
+      background:linear-gradient(180deg,var(--lime2),var(--lime));
+      color:#0f1a04; font-size:18px; font-weight:900; padding:18px;
+      cursor:pointer; box-shadow:0 10px 24px rgba(167,233,67,.22);
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      transition:background .25s ease, box-shadow .25s ease, color .25s ease;
+    }
+    .pump-button.counting {
+      background:rgba(255,255,255,.06); color:var(--muted); box-shadow:none;
+    }
+    .pump-check { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,.18); font-size:14px; flex-shrink:0; }
+
+    /* ── Ad banner ── */
+    .ad-banner {
+      width:100%; min-height:60px; border-radius:12px;
+      background:rgba(255,255,255,.03);
+      border:1px dashed rgba(255,255,255,.10);
+      display:flex; align-items:center; justify-content:center;
+      position:relative; overflow:hidden; flex-shrink:0;
+    }
+    .ad-label {
+      font-size:9px; font-weight:900; letter-spacing:.12em;
+      color:var(--muted); opacity:.5; text-transform:uppercase;
+      position:absolute; top:5px; left:8px;
+    }
+
+    /* ── Mind button ── */
+    .mind-button {
+      border:1px solid var(--line); border-radius:14px;
+      background:rgba(255,255,255,.03); color:var(--muted);
+      font-size:14px; font-weight:800; padding:14px;
+      cursor:pointer; text-align:center; width:100%;
+      transition:color .15s ease, background .15s ease;
+    }
+    .mind-button:hover { color:var(--sub); background:rgba(255,255,255,.06); }
+
+    /* ── Complete ── */
+    .complete-wrap { flex:1; display:flex; flex-direction:column; gap:10px; }
+    .complete-header { text-align:center; padding:6px 0; }
+    .complete-icon { width:76px; height:76px; margin:0 auto 12px; border-radius:50%; background:var(--lime-dim); border:2px solid rgba(167,233,67,.26); display:grid; place-items:center; font-size:34px; }
+    .complete-title { font-size:28px; font-weight:950; letter-spacing:-.03em; margin-bottom:5px; }
+    .complete-entry { color:var(--sub); font-size:14px; }
+    .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .stat-card { background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:18px; padding:14px 8px; text-align:center; }
+    .stat-num { font-size:28px; font-weight:950; line-height:1; color:var(--lime); }
+    .stat-label { color:var(--muted); font-size:11px; font-weight:800; margin-top:6px; }
+    .log-section { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+    .log-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+    .log-title { font-size:13px; font-weight:800; color:var(--sub); letter-spacing:.05em; }
+    .clear-btn { border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--muted); border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; cursor:pointer; }
+    .log-list { display:grid; gap:6px; list-style:none; padding:0; margin:0; overflow-y:auto; scrollbar-width:none; }
+    .log-list::-webkit-scrollbar { display:none; }
+    .log-item { display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:10px 14px; font-size:13px; }
+    .log-item strong { display:block; }
+    .log-item small  { color:var(--muted); }
+    .log-badge { border-radius:999px; padding:3px 9px; font-size:11px; font-weight:900; flex-shrink:0; background:rgba(167,233,67,.15); color:var(--lime); }
+    .log-badge-mind { background:rgba(255,255,255,.06); color:var(--muted); }
+    .empty-log { color:var(--muted); font-size:13px; text-align:center; padding:18px 0; }
+    .complete-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .sub-button { border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.045); color:var(--text); padding:15px; font-size:15px; font-weight:750; cursor:pointer; }
+    .pump-button-sm { border:none; border-radius:16px; background:linear-gradient(180deg,var(--lime2),var(--lime)); color:#0f1a04; font-size:15px; font-weight:900; padding:15px; cursor:pointer; }
+
+    /* ── Settings ── */
+    h2 { font-size:22px; font-weight:850; text-align:center; margin:0 0 16px; }
+    .settings-list { display:grid; gap:10px; }
+    .setting-row { display:flex; align-items:center; justify-content:space-between; gap:14px; border:1px solid var(--line); background:rgba(255,255,255,.04); border-radius:18px; padding:14px; }
+    .setting-title { font-size:15px; font-weight:850; }
+    .setting-desc  { color:var(--sub); font-size:12px; margin-top:3px; }
+    .switch { width:54px; height:30px; border-radius:999px; border:0; background:rgba(255,255,255,.20); position:relative; cursor:pointer; flex-shrink:0; }
+    .switch::after { content:""; width:24px; height:24px; border-radius:50%; background:#fff; position:absolute; left:3px; top:3px; transition:transform .2s ease; }
+    .switch.on { background:var(--lime); }
+    .switch.on::after { transform:translateX(24px); }
+    .lang-buttons { display:flex; gap:6px; }
+    .lang-btn { border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--text); border-radius:999px; padding:8px 12px; font-weight:850; cursor:pointer; font-family:inherit; }
+    .lang-btn.active { background:var(--lime); color:#0f1a04; border-color:transparent; }
+    .footer-note { margin-top:auto; color:var(--muted); font-size:11px; text-align:center; padding-top:16px; }
+
+    @media (max-width:380px) {
+      body { padding:8px; }
+      .app { min-height:94vh; padding:16px; border-radius:24px; }
+      .pictogram { height:170px; }
+      .exercise-name { font-size:19px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Home -->
+  <section id="homeScreen" class="screen active">
+    <div class="topbar">
+      <div class="brand">
+        <span>Small Pump</span>
+        <div id="countdownRing" class="countdown-ring" hidden>
+          <svg class="ring-svg" viewBox="0 0 72 72" aria-hidden="true">
+            <circle class="ring-track" cx="36" cy="36" r="30"/>
+            <circle id="ringArc" class="ring-arc" cx="36" cy="36" r="30"/>
+          </svg>
+          <span id="countdownBadge" class="countdown-num">30</span>
+        </div>
+      </div>
+      <button class="icon-button" id="homeSettingsBtn" aria-label="設定">⚙</button>
+    </div>
+    <div class="pictogram" id="pictogram"></div>
+    <div class="exercise-name" id="exerciseName"></div>
+    <div class="cat-strip" id="catStrip"></div>
+    <div class="ex-strip"  id="exStrip"></div>
+    <button class="pump-button" id="pumpButton" type="button">
+      <span class="pump-check" id="pumpCheck">✓</span><span id="pumpLabel"></span>
+    </button>
+  </section>
+
+  <!-- Complete -->
+  <section id="completeScreen" class="screen">
+    <div class="topbar">
+      <div class="brand">Small Pump</div>
+      <button class="icon-button" id="completeSettingsBtn" aria-label="設定">⚙</button>
+    </div>
+    <div class="complete-wrap">
+      <div class="complete-header">
+        <div class="complete-icon" id="completeIcon">💪</div>
+        <div class="complete-title" id="completeTitle"></div>
+        <div class="complete-entry"  id="completeEntry"></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="streakNum">0</div><div class="stat-label"  id="streakLabel"></div></div>
+        <div class="stat-card"><div class="stat-num" id="pretendNum">0</div><div class="stat-label" id="pretendLabel"></div></div>
+        <div class="stat-card"><div class="stat-num" id="totalNum">0</div><div class="stat-label"   id="totalLabel"></div></div>
+      </div>
+      <!-- 広告スロット / Ad slot -->
+      <div class="ad-banner" id="adBanner">
+        <span class="ad-label">AD</span>
+        <!-- ここに広告タグを挿入 -->
+      </div>
+      <div class="log-section">
+        <div class="log-head">
+          <span class="log-title" id="logTitle"></span>
+          <button class="clear-btn" id="clearBtn" type="button"></button>
+        </div>
+        <ol class="log-list" id="logList"></ol>
+      </div>
+      <button class="mind-button" id="mindButton" type="button"></button>
+      <div class="complete-actions">
+        <button class="sub-button"     id="moreButton" type="button"></button>
+        <button class="pump-button-sm" id="homeButton" type="button"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settingsScreen" class="screen">
+    <div class="topbar">
+      <button class="icon-button" id="settingsBackBtn" aria-label="戻る">←</button>
+      <div class="brand" id="settingsBrand"></div>
+      <div></div>
+    </div>
+    <h2 id="settingsHeading"></h2>
+    <div class="settings-list">
+      <div class="setting-row">
+        <div>
+          <div class="setting-title" id="soundTitle"></div>
+          <div class="setting-desc"  id="soundDesc"></div>
+        </div>
+        <button class="switch on" id="soundSwitch" aria-label="音ON/OFF"></button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-title" id="langTitle"></div>
+          <div class="setting-desc"  id="langDesc"></div>
+        </div>
+        <div class="lang-buttons">
+          <button class="lang-btn" id="langJa" type="button">JP</button>
+          <button class="lang-btn" id="langEn" type="button">EN</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-note">version 0.2.0</div>
+  </section>
+
+</div>
+<script>
+// ── i18n ───────────────────────────────────────────────────────────
+const I18N = {
+  ja: {
+    pumpLabel:'やる！', cancelLabel:'✕ やめる',
+    mindButton:'◐ やった気になった！',
+    completeReal:'パンプ！', completePretend:'やった気！',
+    entryReal:'やった筋トレ', entryPretend:'やった気の筋トレ',
+    streakLabel:'連続日', pretendLabel:'やった気', totalLabel:'総計',
+    logTitle:'ログ', clearBtn:'↺ リセット', moreButton:'もう1セット', homeButton:'ホームへ',
+    settingsBrand:'設定', settingsHeading:'設定',
+    soundTitle:'音', soundDesc:'やった時にぽーんと鳴ります',
+    langTitle:'言語', langDesc:'表示言語を切り替えます',
+    emptyLog:'ログはまだありません',
+    catLabels:{shoulder:'肩',arm:'腕',waist:'腰',chest:'胸',abs:'おなか',glute:'お尻',thigh:'太もも',calf:'ふくらはぎ'},
+  },
+  en: {
+    pumpLabel:'Pump it!', cancelLabel:'✕ Cancel',
+    mindButton:'◐ Felt it!',
+    completeReal:'Pump!', completePretend:'Mind gym!',
+    entryReal:'Workout', entryPretend:'Mind workout',
+    streakLabel:'Streak', pretendLabel:'Mind gym', totalLabel:'Total',
+    logTitle:'Log', clearBtn:'↺ Reset', moreButton:'One more', homeButton:'Home',
+    settingsBrand:'Settings', settingsHeading:'Settings',
+    soundTitle:'Sound', soundDesc:'A gentle beep when you log',
+    langTitle:'Language', langDesc:'Switch display language',
+    emptyLog:'No log yet',
+    catLabels:{shoulder:'Shoulders',arm:'Arms',waist:'Lower Back',chest:'Chest',abs:'Core',glute:'Glutes',thigh:'Thighs',calf:'Calves'},
+  },
+};
+
+const EX_EN = {
+  '肩まわし':'Shoulder Roll','肩甲骨寄せ':'Scapula Squeeze','肩を上げ下げ':'Shoulder Shrug',
+  '腕立て':'Push-Up','腕ぐるぐる':'Arm Circle',
+  '腰ひねり':'Torso Twist','ブリッジ':'Bridge',
+  '胸を開く':'Chest Opener','腕立て（ワイド）':'Wide Push-Up',
+  '腹筋':'Crunches','プランク':'Plank','レッグレイズ':'Leg Raise',
+  'スクワット':'Squat','ヒップリフト':'Hip Lift','ヒップアブダクション':'Hip Abduction',
+  'ワイドスクワット':'Wide Squat','ランジ':'Lunge','相撲スクワット':'Sumo Squat',
+  'カーフレイズ':'Calf Raise','アキレス腱伸ばし':'Achilles Stretch','つま先立ち':'Tiptoe Stand',
+};
+
+// ── Icons ─────────────────────────────────────────────────────────
+const icons = {
+  shoulderCircle:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="28" r="15"/>
+    <path d="M100 44 L100 118"/>
+    <path d="M100 74 L68 98"/>
+    <path d="M100 74 L132 46"/>
+    <path d="M100 118 L80 163"/>
+    <path d="M100 118 L120 163"/>
+    <path class="accent-stroke anim-arc" d="M132 46 Q164 68 150 98 Q136 128 100 114"/>
+  </svg>`,
+  shoulderShrug:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="28" r="15"/>
+    <path d="M100 44 L100 118"/>
+    <g class="anim-shoulders">
+      <path d="M100 74 L62 60"/>
+      <path d="M100 74 L138 60"/>
+    </g>
+    <path d="M100 118 L80 163"/>
+    <path d="M100 118 L120 163"/>
+    <path class="accent-stroke" d="M56 55 L56 40"/>
+    <path class="accent-stroke" d="M144 55 L144 40"/>
+  </svg>`,
+  chestOpen:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="anim-body">
+      <circle cx="100" cy="28" r="15"/>
+      <path d="M100 44 L100 118"/>
+      <path d="M100 74 L34 84"/>
+      <path d="M100 74 L166 84"/>
+      <path d="M100 118 L80 163"/>
+      <path d="M100 118 L120 163"/>
+      <path class="accent-stroke" d="M34 84 L20 66"/>
+      <path class="accent-stroke" d="M166 84 L180 66"/>
+    </g>
+  </svg>`,
+  armCircle:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="28" r="15"/>
+    <path d="M100 44 L100 118"/>
+    <path d="M100 74 L38 90"/>
+    <path d="M100 74 L162 90"/>
+    <path d="M100 118 L80 163"/>
+    <path d="M100 118 L120 163"/>
+    <path class="accent-stroke anim-arc" d="M38 90 Q30 56 58 44"/>
+    <path class="accent-stroke anim-arc" d="M162 90 Q170 56 142 44"/>
+  </svg>`,
+  pushup:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="anim-body">
+      <circle cx="26" cy="88" r="14"/>
+      <path d="M40 92 L158 82"/>
+      <path d="M78 89 L78 136 L90 136"/>
+      <path d="M136 84 L136 132 L124 132"/>
+      <path d="M158 82 L178 88"/>
+    </g>
+  </svg>`,
+  twist:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="28" r="15"/>
+    <g class="anim-torso">
+      <path d="M100 44 L100 118"/>
+      <path d="M100 74 L58 70"/>
+      <path d="M100 74 L154 90"/>
+    </g>
+    <path d="M100 118 L80 163"/>
+    <path d="M100 118 L120 163"/>
+    <path class="accent-stroke" d="M60 152 Q100 172 140 152"/>
+  </svg>`,
+  hipLift:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="anim-body">
+      <circle cx="20" cy="158" r="13"/>
+      <path d="M33 155 L80 152"/>
+      <path d="M80 152 Q94 100 120 88"/>
+      <path d="M120 88 L150 128"/>
+      <path d="M150 128 L180 138"/>
+    </g>
+    <path class="accent-stroke" d="M108 78 L108 60"/>
+    <path class="accent-stroke" d="M102 64 L108 58 L114 64"/>
+  </svg>`,
+  crunch:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="anim-upper">
+      <circle cx="26" cy="82" r="14"/>
+      <path d="M40 90 L106 120"/>
+    </g>
+    <path d="M60 154 L106 120"/>
+    <path d="M106 120 L148 148"/>
+    <path d="M148 148 L178 150"/>
+    <path class="accent-stroke" d="M44 104 L52 118"/>
+  </svg>`,
+  plank:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="anim-body">
+      <circle cx="26" cy="84" r="14"/>
+      <path d="M40 88 L162 78"/>
+      <path d="M78 86 L78 130"/>
+      <path d="M140 82 L140 126"/>
+      <path d="M162 78 L180 84"/>
+    </g>
+    <path class="accent-stroke" d="M74 130 L144 126"/>
+  </svg>`,
+  legRaise:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="22" cy="148" r="13"/>
+    <path d="M35 145 L135 140"/>
+    <path d="M75 143 L77 162"/>
+    <g class="anim-legs">
+      <path d="M135 140 L168 96"/>
+      <path d="M168 96 L186 88"/>
+    </g>
+    <path class="accent-stroke" d="M164 86 L178 80 L180 94"/>
+  </svg>`,
+  squat:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="anim-body">
+      <circle cx="100" cy="28" r="15"/>
+      <path d="M100 44 L100 90"/>
+      <path d="M100 68 L66 82"/>
+      <path d="M100 68 L134 82"/>
+      <path d="M100 90 L62 130 L60 168"/>
+      <path d="M100 90 L138 130 L140 168"/>
+      <path class="accent-stroke" d="M54 124 Q62 138 74 128"/>
+      <path class="accent-stroke" d="M146 124 Q138 138 126 128"/>
+    </g>
+  </svg>`,
+  wideSquat:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="anim-body">
+      <circle cx="100" cy="26" r="15"/>
+      <path d="M100 42 L100 84"/>
+      <path d="M100 62 L58 76"/>
+      <path d="M100 62 L142 76"/>
+      <path d="M100 84 L44 122 L46 164"/>
+      <path d="M100 84 L156 122 L154 164"/>
+      <path class="accent-stroke" d="M38 116 Q46 130 60 120"/>
+      <path class="accent-stroke" d="M162 116 Q154 130 140 120"/>
+    </g>
+  </svg>`,
+  lunge:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="anim-body">
+      <circle cx="100" cy="28" r="15"/>
+      <path d="M100 44 L100 100"/>
+      <path d="M100 72 L72 88"/>
+      <path d="M100 72 L128 88"/>
+      <path d="M100 100 L74 138 L68 170"/>
+      <path d="M100 100 L136 118 L162 148 L168 148"/>
+      <path class="accent-stroke" d="M66 132 Q74 148 88 138"/>
+    </g>
+  </svg>`,
+  calfRaise:`<svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="anim-body">
+      <circle cx="100" cy="28" r="15"/>
+      <path d="M100 44 L100 118"/>
+      <path d="M100 74 L72 96"/>
+      <path d="M100 74 L128 96"/>
+      <path d="M100 118 L82 155"/>
+      <path d="M100 118 L118 155"/>
+      <path d="M82 155 L76 147"/>
+      <path d="M118 155 L124 147"/>
+    </g>
+    <path class="accent-stroke" d="M73 143 L80 135 L87 143"/>
+    <path class="accent-stroke" d="M113 143 L120 135 L127 143"/>
+  </svg>`,
+};
+
+// ── Exercise data ──────────────────────────────────────────────────
+const CATEGORIES = [
+  {key:'shoulder'},{key:'arm'},{key:'waist'},{key:'chest'},
+  {key:'abs'},{key:'glute'},{key:'thigh'},{key:'calf'},
+];
+const EXERCISES = [
+  {name:'肩まわし',           cat:'shoulder', icon:'shoulderCircle', anim:'anim-shoulder'},
+  {name:'肩甲骨寄せ',         cat:'shoulder', icon:'chestOpen',      anim:'anim-breathe'},
+  {name:'肩を上げ下げ',       cat:'shoulder', icon:'shoulderShrug',  anim:'anim-shrug'},
+  {name:'腕立て',             cat:'arm',      icon:'pushup',         anim:'anim-pushup'},
+  {name:'腕ぐるぐる',         cat:'arm',      icon:'armCircle',      anim:'anim-shoulder'},
+  {name:'腰ひねり',           cat:'waist',    icon:'twist',          anim:'anim-twist'},
+  {name:'ブリッジ',           cat:'waist',    icon:'hipLift',        anim:'anim-breathe'},
+  {name:'胸を開く',           cat:'chest',    icon:'chestOpen',      anim:'anim-breathe'},
+  {name:'腕立て（ワイド）',   cat:'chest',    icon:'pushup',         anim:'anim-pushup'},
+  {name:'腹筋',               cat:'abs',      icon:'crunch',         anim:'anim-crunch'},
+  {name:'プランク',           cat:'abs',      icon:'plank',          anim:'anim-breathe'},
+  {name:'レッグレイズ',       cat:'abs',      icon:'legRaise',       anim:'anim-leg'},
+  {name:'スクワット',         cat:'glute',    icon:'squat',          anim:'anim-squat'},
+  {name:'ヒップリフト',       cat:'glute',    icon:'hipLift',        anim:'anim-breathe'},
+  {name:'ヒップアブダクション',cat:'glute',   icon:'legRaise',       anim:'anim-leg'},
+  {name:'ワイドスクワット',   cat:'thigh',    icon:'wideSquat',      anim:'anim-squat'},
+  {name:'ランジ',             cat:'thigh',    icon:'lunge',          anim:'anim-breathe'},
+  {name:'相撲スクワット',     cat:'thigh',    icon:'wideSquat',      anim:'anim-squat'},
+  {name:'カーフレイズ',       cat:'calf',     icon:'calfRaise',      anim:'anim-calf'},
+  {name:'アキレス腱伸ばし',   cat:'calf',     icon:'lunge',          anim:'anim-breathe'},
+  {name:'つま先立ち',         cat:'calf',     icon:'calfRaise',      anim:'anim-calf'},
+];
+
+// ── State & storage ────────────────────────────────────────────────
+const STORAGE_KEY  = 'minit-stretch-small-pump-log';
+const SETTINGS_KEY = 'minit-stretch-small-pump-settings';
+
+function loadSettings() {
+  const browserLang = (navigator.language||'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en';
+  const defaults = {sound:true, lang:browserLang};
+  try { return {...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')}; }
+  catch { return defaults; }
+}
+function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); }
+
+const state = {
+  category: 'glute',
+  exerciseName: 'スクワット',
+  log: loadLog(),
+  settings: loadSettings(),
+  lastScreen: 'home',
+  countdown: null,
+};
+
+// ── DOM refs ───────────────────────────────────────────────────────
+const screens = {
+  home:     document.getElementById('homeScreen'),
+  complete: document.getElementById('completeScreen'),
+  settings: document.getElementById('settingsScreen'),
+};
+const pictogramEl    = document.getElementById('pictogram');
+const exerciseNameEl = document.getElementById('exerciseName');
+const catStripEl     = document.getElementById('catStrip');
+const exStripEl      = document.getElementById('exStrip');
+
+function show(name) {
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+}
+
+// ── Language helpers ───────────────────────────────────────────────
+function t(key) { return I18N[state.settings.lang][key] || I18N.ja[key] || key; }
+function catLabel(key) { return t('catLabels')[key] || key; }
+function exLabel(jaName) {
+  if (state.settings.lang === 'en') return EX_EN[jaName] || jaName;
+  return jaName;
+}
+
+function applyLang() {
+  const lang = state.settings.lang;
+  document.documentElement.lang = lang;
+  if (!state.countdown) pumpLbl.textContent = t('pumpLabel');
+  document.getElementById('mindButton').textContent   = t('mindButton');
+  document.getElementById('streakLabel').textContent  = t('streakLabel');
+  document.getElementById('pretendLabel').textContent = t('pretendLabel');
+  document.getElementById('totalLabel').textContent   = t('totalLabel');
+  document.getElementById('logTitle').textContent    = t('logTitle');
+  document.getElementById('clearBtn').textContent    = t('clearBtn');
+  document.getElementById('moreButton').textContent  = t('moreButton');
+  document.getElementById('homeButton').textContent  = t('homeButton');
+  document.getElementById('settingsBrand').textContent   = t('settingsBrand');
+  document.getElementById('settingsHeading').textContent = t('settingsHeading');
+  document.getElementById('soundTitle').textContent  = t('soundTitle');
+  document.getElementById('soundDesc').textContent   = t('soundDesc');
+  document.getElementById('langTitle').textContent   = t('langTitle');
+  document.getElementById('langDesc').textContent    = t('langDesc');
+  document.getElementById('langJa').classList.toggle('active', lang === 'ja');
+  document.getElementById('langEn').classList.toggle('active', lang === 'en');
+  renderCategoryStrip();
+  renderExerciseStrip();
+  exerciseNameEl.textContent = exLabel(state.exerciseName);
+  renderLog();
+}
+
+// ── Category & exercise ────────────────────────────────────────────
+function renderCategoryStrip() {
+  catStripEl.innerHTML = CATEGORIES.map(c =>
+    `<button class="cat-pill${c.key===state.category?' active':''}" data-cat="${c.key}" type="button">${catLabel(c.key)}</button>`
+  ).join('');
+  catStripEl.querySelectorAll('.cat-pill').forEach(btn =>
+    btn.addEventListener('click', () => {
+      state.category = btn.dataset.cat;
+      renderCategoryStrip();
+      const first = EXERCISES.find(e => e.cat === state.category);
+      if (first) selectExercise(first.name);
+      renderExerciseStrip();
+    })
+  );
+}
+
+function renderExerciseStrip() {
+  const filtered = EXERCISES.filter(e => e.cat === state.category);
+  exStripEl.innerHTML = filtered.map(e =>
+    `<button class="ex-pill${e.name===state.exerciseName?' active':''}" data-ex="${e.name}" type="button">${exLabel(e.name)}</button>`
+  ).join('');
+  exStripEl.querySelectorAll('.ex-pill').forEach(btn =>
+    btn.addEventListener('click', () => selectExercise(btn.dataset.ex))
+  );
+}
+
+function selectExercise(name) {
+  state.exerciseName = name;
+  exerciseNameEl.textContent = exLabel(name);
+  const ex = EXERCISES.find(e => e.name === name);
+  if (ex) {
+    pictogramEl.className = `pictogram ${ex.anim}`;
+    pictogramEl.innerHTML = icons[ex.icon] || '';
+  }
+  exStripEl.querySelectorAll('.ex-pill').forEach(btn =>
+    btn.classList.toggle('active', btn.dataset.ex === name)
+  );
+}
+
+// ── Sound ──────────────────────────────────────────────────────────
+function beep() {
+  if (!state.settings.sound) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 528;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.09, ctx.currentTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.52);
+  } catch(e) {}
+}
+
+// ── Countdown ──────────────────────────────────────────────────────
+const TIMER_SECONDS = 30;
+const CIRC = 2 * Math.PI * 30; // 188.5 — matches SVG r="30"
+const appEl     = document.querySelector('.app');
+const ring      = document.getElementById('countdownRing');
+const badge     = document.getElementById('countdownBadge');
+const ringArc   = document.getElementById('ringArc');
+
+function setArc(remaining) {
+  const isLast = remaining <= 3;
+  ringArc.style.strokeDashoffset = (CIRC * (1 - remaining / TIMER_SECONDS)).toFixed(2);
+  ringArc.classList.toggle('last', isLast);
+  badge.classList.toggle('last', isLast);
+  badge.textContent = remaining;
+}
+const pumpBtn   = document.getElementById('pumpButton');
+const pumpCheck = document.getElementById('pumpCheck');
+const pumpLbl   = document.getElementById('pumpLabel');
+
+function uid() {
+  return crypto.randomUUID ? crypto.randomUUID()
+       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function startCountdown() {
+  const entry = {
+    id: uid(), mode: 'real',
+    exercise: state.exerciseName,
+    date: dateKey(new Date()),
+    time: new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit'}).format(new Date()),
+  };
+  let remaining = TIMER_SECONDS;
+
+  ring.hidden = false;
+  ringArc.style.strokeDashoffset = '0';
+  ringArc.classList.remove('last');
+  setArc(remaining);
+  appEl.classList.add('is-counting');
+  pumpBtn.classList.add('counting');
+  pumpCheck.textContent = '✕';
+  pumpLbl.textContent   = t('cancelLabel');
+
+  state.countdown = { entry, interval: setInterval(() => {
+    remaining--;
+    setArc(remaining);
+    if (remaining <= 3) tickBeep();
+    if (remaining <= 0) finishCountdown();
+  }, 1000) };
+}
+
+function cancelCountdown() {
+  clearInterval(state.countdown.interval);
+  state.countdown = null;
+  resetPumpButton();
+}
+
+function finishCountdown() {
+  const entry = state.countdown.entry;
+  clearInterval(state.countdown.interval);
+  state.countdown = null;
+  resetPumpButton();
+  beep();
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  state.log = [entry, ...state.log].slice(0, 30);
+  saveLog();
+  renderComplete(entry);
+  show('complete');
+}
+
+function resetPumpButton() {
+  ring.hidden = true;
+  badge.classList.remove('last');
+  ringArc.classList.remove('last');
+  ringArc.style.strokeDashoffset = '0';
+  appEl.classList.remove('is-counting');
+  pumpBtn.classList.remove('counting');
+  pumpCheck.textContent = '✓';
+  pumpLbl.textContent   = t('pumpLabel');
+}
+
+function tickBeep() {
+  if (!state.settings.sound) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx  = new Ctx();
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.14);
+  } catch(e) {}
+}
+
+// ── Pump ───────────────────────────────────────────────────────────
+pumpBtn.addEventListener('click', () => {
+  if (state.countdown) { cancelCountdown(); return; }
+  startCountdown();
+});
+
+document.getElementById('mindButton').addEventListener('click', () => {
+  const entry = {
+    id: uid(), mode: 'pretend',
+    exercise: state.exerciseName,
+    date: dateKey(new Date()),
+    time: new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit'}).format(new Date()),
+  };
+  state.log = [entry, ...state.log].slice(0, 30);
+  saveLog();
+  renderComplete(entry);
+  show('complete');
+});
+
+// ── Complete ───────────────────────────────────────────────────────
+document.getElementById('homeButton').addEventListener('click', () => show('home'));
+document.getElementById('moreButton').addEventListener('click', () => show('home'));
+document.getElementById('clearBtn').addEventListener('click', () => {
+  state.log = []; saveLog(); renderStats(); renderLog();
+});
+
+function renderComplete(entry) {
+  const p = entry.mode === 'pretend';
+  document.getElementById('completeIcon').textContent  = p ? '🧘' : '💪';
+  document.getElementById('completeTitle').textContent = p ? t('completePretend') : t('completeReal');
+  document.getElementById('completeEntry').textContent =
+    `${exLabel(entry.exercise)} / ${p ? t('entryPretend') : t('entryReal')}`;
+  renderStats();
+  renderLog();
+}
+
+function renderStats() {
+  document.getElementById('streakNum').textContent  = calcStreak(state.log);
+  document.getElementById('pretendNum').textContent = state.log.filter(e => e.mode === 'pretend').length;
+  document.getElementById('totalNum').textContent   = state.log.length;
+}
+
+function renderLog() {
+  const list = document.getElementById('logList');
+  if (!state.log.length) {
+    list.innerHTML = `<li class="empty-log">${t('emptyLog')}</li>`; return;
+  }
+  list.innerHTML = state.log.slice(0,7).map(e => {
+    const p = e.mode === 'pretend';
+    return `<li class="log-item">
+      <span><strong>${esc(exLabel(e.exercise))}</strong><small>${e.date} ${e.time}</small></span>
+      <span class="log-badge${p?' log-badge-mind':''}">${p ? 'MIND' : 'PUMP'}</span>
+    </li>`;
+  }).join('');
+}
+
+// ── Settings ───────────────────────────────────────────────────────
+document.getElementById('homeSettingsBtn').addEventListener('click',     () => { state.lastScreen='home';     show('settings'); });
+document.getElementById('completeSettingsBtn').addEventListener('click', () => { state.lastScreen='complete'; show('settings'); });
+document.getElementById('settingsBackBtn').addEventListener('click', () => show(state.lastScreen));
+
+document.getElementById('soundSwitch').addEventListener('click', () => {
+  state.settings.sound = !state.settings.sound;
+  document.getElementById('soundSwitch').classList.toggle('on', state.settings.sound);
+  saveSettings();
+  if (state.settings.sound) beep();
+});
+
+document.getElementById('langJa').addEventListener('click', () => setLang('ja'));
+document.getElementById('langEn').addEventListener('click', () => setLang('en'));
+
+function setLang(lang) {
+  state.settings.lang = lang;
+  saveSettings();
+  applyLang();
+}
+
+function applySwitch() {
+  document.getElementById('soundSwitch').classList.toggle('on', state.settings.sound);
+  document.getElementById('langJa').classList.toggle('active', state.settings.lang === 'ja');
+  document.getElementById('langEn').classList.toggle('active', state.settings.lang === 'en');
+}
+
+// ── Utilities ──────────────────────────────────────────────────────
+function calcStreak(log) {
+  const days = [...new Set(log.map(e => e.date))].sort().reverse();
+  let streak = 0;
+  const cur = new Date();
+  for (const d of days) {
+    if (d !== dateKey(cur)) break;
+    streak++;
+    cur.setDate(cur.getDate() - 1);
+  }
+  return streak;
+}
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function loadLog() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? []; } catch { return []; }
+}
+function saveLog() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.log)); }
+function esc(v) { return v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])); }
+
+// ── Init ───────────────────────────────────────────────────────────
+applyLang();
+applySwitch();
+renderCategoryStrip();
+renderExerciseStrip();
+selectExercise('スクワット');
+</script>
+</body>
+</html>

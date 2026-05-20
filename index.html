@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0f1317" />
+<title>Small Pump | Minit Stretch</title>
+<style>
+:root{
+  --bg:#0f1317;
+  --bg2:#141c0d;
+  --paper:#151a1f;
+  --card:#1d232a;
+  --ink:#f7f7f5;
+  --muted:#b7bec8;
+  --soft:#7f8995;
+  --line:rgba(255,255,255,.10);
+  --lime:#a7e943;
+  --lime2:#c4f06a;
+  --lime-dim:rgba(167,233,67,.12);
+  --deep:#080b0a;
+  --shadow:0 24px 60px rgba(0,0,0,.40);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(167,233,67,.13), transparent 32%),
+    radial-gradient(circle at 88% 12%, rgba(196,240,106,.07), transparent 28%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,"Segoe UI",system-ui,sans-serif;
+  line-height:1.75;
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.12;
+  background-image:radial-gradient(rgba(244,241,234,.35) .7px,transparent .7px);
+  background-size:20px 20px;
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,calc(100% - 44px));margin:auto}
+.top{
+  min-height:82px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px;
+  position:relative;
+  z-index:2;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:900;
+  letter-spacing:.01em;
+}
+.mark{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--lime),var(--lime2));
+  color:#0f1a04;
+  display:grid;
+  place-items:center;
+  font-weight:950;
+  box-shadow:0 12px 28px rgba(167,233,67,.22);
+}
+.brandText{font-size:23px}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:24px;
+  font-weight:750;
+  font-size:14px;
+  color:#dbe2e8;
+}
+.cta{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:18px;
+  background:var(--lime);
+  color:#0f1a04;
+  padding:14px 24px;
+  font-weight:900;
+  box-shadow:0 16px 30px rgba(167,233,67,.20);
+}
+.cta.secondary{
+  background:transparent;
+  color:var(--ink);
+  border:1px solid var(--line);
+  box-shadow:none;
+}
+.hero{
+  display:grid;
+  grid-template-columns:.95fr 1.05fr;
+  gap:52px;
+  align-items:center;
+  padding:70px 0 76px;
+  border-bottom:1px solid var(--line);
+}
+.kicker{
+  color:var(--lime);
+  font-weight:900;
+  font-size:14px;
+  letter-spacing:.08em;
+  margin-bottom:14px;
+}
+.hero h1{
+  font-size:clamp(42px,5.4vw,72px);
+  line-height:1.16;
+  letter-spacing:-.055em;
+  margin:0 0 20px;
+  font-weight:950;
+}
+.lead{
+  font-size:20px;
+  font-weight:850;
+  margin:0 0 18px;
+}
+.desc{
+  margin:0 0 24px;
+  color:var(--muted);
+}
+.checks{
+  display:grid;
+  gap:9px;
+  margin:0 0 28px;
+  padding:0;
+  list-style:none;
+  font-weight:750;
+}
+.checks li:before{
+  content:"✓";
+  display:inline-grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  background:rgba(167,233,67,.20);
+  color:var(--lime);
+  font-size:13px;
+  margin-right:10px;
+}
+.heroButtons{display:flex;gap:12px;flex-wrap:wrap}
+.subnote{
+  font-size:12px;
+  color:#88939f;
+  margin-top:12px;
+}
+.mockArea{
+  display:grid;
+  grid-template-columns:1fr .85fr;
+  gap:18px;
+  align-items:center;
+}
+.phone{
+  background:#07090c;
+  border-radius:38px;
+  padding:10px;
+  box-shadow:var(--shadow);
+  aspect-ratio:9/18.5;
+}
+.screen{
+  height:100%;
+  border-radius:30px;
+  background:linear-gradient(180deg,#151a1f,#0b0f12);
+  overflow:hidden;
+  color:var(--ink);
+  position:relative;
+  padding:18px;
+  border:1px solid rgba(255,255,255,.05);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.status{
+  display:flex;
+  justify-content:space-between;
+  color:#ccd4dc;
+  font-size:10px;
+  font-weight:800;
+  opacity:.8;
+}
+.mock-brand{
+  color:#7f8995;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.06em;
+}
+.mock-h1{
+  font-size:18px;
+  font-weight:950;
+  line-height:1.2;
+  letter-spacing:-.03em;
+}
+.mock-toggle{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:999px;
+  padding:3px;
+  margin-top:4px;
+}
+.mock-toggle-btn{
+  border-radius:999px;
+  padding:7px 4px;
+  font-size:10px;
+  font-weight:900;
+  text-align:center;
+}
+.mock-toggle-btn.on{
+  background:rgba(167,233,67,.16);
+  color:var(--lime);
+  border:1px solid rgba(167,233,67,.26);
+}
+.mock-toggle-btn.off{color:#7f8995;}
+.mock-pills{
+  display:flex;
+  gap:5px;
+  overflow:hidden;
+}
+.mock-pill{
+  border-radius:999px;
+  padding:5px 9px;
+  font-size:9px;
+  font-weight:900;
+  white-space:nowrap;
+  border:1px solid rgba(255,255,255,.12);
+  color:#7f8995;
+}
+.mock-pill.on{
+  border-color:var(--lime);
+  background:rgba(167,233,67,.13);
+  color:var(--lime);
+}
+.mock-pump{
+  margin-top:auto;
+  border-radius:999px;
+  background:linear-gradient(180deg,var(--lime2),var(--lime));
+  color:#0f1a04;
+  padding:12px;
+  text-align:center;
+  font-size:13px;
+  font-weight:950;
+}
+.mock-stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:5px;
+}
+.mock-stat{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;
+  padding:8px 4px;
+  text-align:center;
+}
+.mock-stat-num{
+  display:block;
+  font-size:14px;
+  font-weight:950;
+  color:var(--lime);
+  line-height:1;
+}
+.mock-stat-label{
+  font-size:8px;
+  color:#7f8995;
+  font-weight:800;
+  margin-top:3px;
+}
+.sideCards{
+  display:grid;
+  gap:16px;
+}
+.miniCard{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:22px;
+}
+.miniCard b{
+  display:block;
+  font-size:18px;
+  margin-bottom:8px;
+}
+.miniCard p{
+  margin:0;
+  color:var(--muted);
+  font-size:14px;
+}
+.section{
+  padding:58px 0;
+  border-bottom:1px solid var(--line);
+}
+.sectionTitle{
+  text-align:center;
+  font-size:32px;
+  letter-spacing:-.035em;
+  margin:0 0 34px;
+}
+.featureGrid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:0;
+}
+.feature{
+  padding:0 24px;
+  text-align:center;
+  border-right:1px solid var(--line);
+}
+.feature:last-child{border-right:0}
+.icon{
+  font-size:42px;
+  line-height:1;
+  margin-bottom:16px;
+}
+.feature h3,.howItem h3{
+  font-size:17px;
+  margin:0 0 8px;
+}
+.feature p,.howItem p{
+  color:var(--muted);
+  font-size:14px;
+  margin:0;
+}
+.howGrid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:26px;
+}
+.howItem{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:26px;
+}
+.num{
+  display:inline-grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:rgba(167,233,67,.18);
+  color:var(--lime);
+  font-weight:950;
+  margin-right:10px;
+}
+.banner{
+  margin:50px auto;
+  background:linear-gradient(135deg,rgba(167,233,67,.10),rgba(196,240,106,.05));
+  border:1px solid rgba(167,233,67,.18);
+  border-radius:28px;
+  padding:32px 42px;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:26px;
+  align-items:center;
+}
+.pumpBadge{
+  width:72px;
+  height:72px;
+  border-radius:24px;
+  background:rgba(167,233,67,.10);
+  display:grid;
+  place-items:center;
+  font-size:34px;
+}
+.banner h2{margin:0;font-size:30px;letter-spacing:-.03em}
+.banner p{margin:4px 0 0;color:var(--muted)}
+.foot{
+  display:flex;
+  justify-content:space-between;
+  gap:18px;
+  padding:0 0 34px;
+  font-size:13px;
+  color:#98a3af;
+}
+.links{display:flex;gap:24px;flex-wrap:wrap}
+@media(max-width:900px){
+  .wrap{width:min(100% - 28px,680px)}
+  .top{height:auto;padding:18px 0;align-items:flex-start}
+  .nav{gap:12px;font-size:12px;flex-wrap:wrap;justify-content:flex-end}
+  .hero{grid-template-columns:1fr;padding:42px 0 54px}
+  .mockArea{grid-template-columns:1fr;max-width:390px;margin:auto}
+  .sideCards{grid-template-columns:1fr}
+  .featureGrid,.howGrid,.banner{grid-template-columns:1fr}
+  .feature{border-right:0;border-bottom:1px solid var(--line);padding:26px 12px}
+  .feature:last-child{border-bottom:0}
+  .banner{padding:26px}
+  .foot{display:block}
+  .links{margin-bottom:12px}
+  .brandText{font-size:20px}
+  .nav a:not(.cta){display:none}
+}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="brand" href="index.html" aria-label="Small Pump トップ">
+    <span class="mark">S</span>
+    <span class="brandText">Small Pump</span>
+  </a>
+  <nav class="nav">
+    <a href="#features">特徴</a>
+    <a href="#how">使い方</a>
+    <a class="cta" href="app.html">やってみる</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div>
+      <div class="kicker">Small Pump by Minit Stretch</div>
+      <h1>30秒だけ、<br>やったことにする。</h1>
+      <p class="lead">動いても、気分だけでも。どっちも記録できます。</p>
+      <p class="desc">
+        スクワット1回でも、肩を回しただけでも。<br>
+        「やった」を押すだけで記録が積まれて、連続日数が伸びていきます。
+      </p>
+      <ul class="checks">
+        <li>実際の筋トレ・やった気、2モード対応</li>
+        <li>種目を選んで「やった」を押すだけ</li>
+        <li>続いた記録だけ残す、プレッシャーなし設計</li>
+      </ul>
+      <div class="heroButtons">
+        <a class="cta" href="app.html">やってみる</a>
+        <a class="cta secondary" href="#features">どんなアプリ？</a>
+      </div>
+      <div class="subnote">インストール不要。ブラウザで今すぐ使えます。</div>
+    </div>
+
+    <div class="mockArea" aria-label="Small Pumpのアプリ画面イメージ">
+      <div class="phone">
+        <div class="screen">
+          <div class="status"><span>21:48</span><span>Small Pump</span></div>
+          <div class="mock-h1">30秒だけ、<br>やったことにする。</div>
+          <div class="mock-toggle">
+            <div class="mock-toggle-btn on">● やった筋トレ</div>
+            <div class="mock-toggle-btn off">◐ やった気</div>
+          </div>
+          <div class="mock-pills">
+            <div class="mock-pill on">スクワット</div>
+            <div class="mock-pill">腕立て</div>
+            <div class="mock-pill">プランク</div>
+          </div>
+          <div class="mock-pump">✓ やった</div>
+          <div class="mock-stats">
+            <div class="mock-stat">
+              <span class="mock-stat-num">7</span>
+              <div class="mock-stat-label">連続日</div>
+            </div>
+            <div class="mock-stat">
+              <span class="mock-stat-num">21</span>
+              <div class="mock-stat-label">総パンプ</div>
+            </div>
+            <div class="mock-stat">
+              <span class="mock-stat-num">5</span>
+              <div class="mock-stat-label">やった気</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sideCards">
+        <div class="miniCard">
+          <b>動かなくてもOK</b>
+          <p>「やった気」モードで気分だけ記録。継続の燃料になります。</p>
+        </div>
+        <div class="miniCard">
+          <b>プレッシャーなし</b>
+          <p>達成率や目標では追い込まず、押した記録だけ積み上げます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section wrap">
+    <h2 class="sectionTitle">続けやすくするために</h2>
+    <div class="featureGrid">
+      <div class="feature">
+        <div class="icon">💪</div>
+        <h3>2モード記録</h3>
+        <p>「やった筋トレ」と「やった気」、どちらも正式な記録です。</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🔥</div>
+        <h3>連続日数</h3>
+        <p>気分だけの日も連続が途切れません。続けやすい設計です。</p>
+      </div>
+      <div class="feature">
+        <div class="icon">⚡</div>
+        <h3>1タップで完了</h3>
+        <p>種目を選んで「やった」を押すだけ。タイマーも説明もありません。</p>
+      </div>
+      <div class="feature">
+        <div class="icon">📋</div>
+        <h3>シンプルなログ</h3>
+        <p>何をやったか、やった気だったかが時系列で残ります。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section wrap">
+    <h2 class="sectionTitle">使い方は3つだけ</h2>
+    <div class="howGrid">
+      <div class="howItem">
+        <h3><span class="num">1</span>モードを選ぶ</h3>
+        <p>本当に動いたら「やった筋トレ」、気分だけなら「やった気」を選びます。</p>
+      </div>
+      <div class="howItem">
+        <h3><span class="num">2</span>種目を選ぶ</h3>
+        <p>スクワット・腕立て・プランクなどから今日の種目をタップします。</p>
+      </div>
+      <div class="howItem">
+        <h3><span class="num">3</span>「やった」を押す</h3>
+        <p>ボタンを押すだけで記録完了。連続日数と総カウントが増えます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="banner wrap">
+    <div class="pumpBadge">💪</div>
+    <div>
+      <h2>1回でも、気分だけでも。</h2>
+      <p>やった気も継続の燃料です。今日の小さなパンプを記録しよう。</p>
+    </div>
+    <div>
+      <a class="cta" href="app.html">やってみる</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <div class="links">
+    <a href="#">プライバシーポリシー</a>
+    <a href="#">利用規約</a>
+  </div>
+  <div>© 2026 Small Pump / Minit Stretch</div>
+</footer>
+</body>
+</html>
