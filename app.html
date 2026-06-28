@@ -285,7 +285,7 @@
         <button class="pump-button-sm" id="homeButton" type="button"></button>
       </div>
       <div style="margin-top:20px;text-align:center;">
-        <a href="https://mimily7.booth.pm/items/8551983" target="_blank" rel="noopener" style="display:inline-block;color:#aeb6c2;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 18px;">💛 開発応援プランを見る（Booth）</a>
+        <a href="https://mimily7.booth.pm/items/8551983" target="_blank" rel="noopener" id="boothLink" style="display:inline-block;color:#aeb6c2;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 18px;">💛 開発応援プランを見る（Booth）</a>
       </div>
     </div>
   </section>
@@ -330,7 +330,7 @@ const I18N = {
     completeReal:'パンプ！', completePretend:'やった気！',
     entryReal:'やった筋トレ', entryPretend:'やった気の筋トレ',
     streakLabel:'連続日', pretendLabel:'やった気', totalLabel:'総計',
-    logTitle:'ログ', clearBtn:'↺ リセット', moreButton:'もう1セット', homeButton:'ホームへ',
+    logTitle:'ログ', clearBtn:'↺ リセット', moreButton:'もう1セット', homeButton:'ホームへ', boothLink:'💛 開発応援プランを見る（Booth）',
     settingsBrand:'設定', settingsHeading:'設定',
     soundTitle:'音', soundDesc:'やった時にぽーんと鳴ります',
     langTitle:'言語', langDesc:'表示言語を切り替えます',
@@ -343,7 +343,7 @@ const I18N = {
     completeReal:'Pump!', completePretend:'Mind gym!',
     entryReal:'Workout', entryPretend:'Mind workout',
     streakLabel:'Streak', pretendLabel:'Mind gym', totalLabel:'Total',
-    logTitle:'Log', clearBtn:'↺ Reset', moreButton:'One more', homeButton:'Home',
+    logTitle:'Log', clearBtn:'↺ Reset', moreButton:'One more', homeButton:'Home', boothLink:'💛 Support development on Booth',
     settingsBrand:'Settings', settingsHeading:'Settings',
     soundTitle:'Sound', soundDesc:'A gentle beep when you log',
     langTitle:'Language', langDesc:'Switch display language',
@@ -606,6 +606,7 @@ function applyLang() {
   document.getElementById('clearBtn').textContent    = t('clearBtn');
   document.getElementById('moreButton').textContent  = t('moreButton');
   document.getElementById('homeButton').textContent  = t('homeButton');
+  document.getElementById('boothLink').textContent   = t('boothLink');
   document.getElementById('settingsBrand').textContent   = t('settingsBrand');
   document.getElementById('settingsHeading').textContent = t('settingsHeading');
   document.getElementById('soundTitle').textContent  = t('soundTitle');
